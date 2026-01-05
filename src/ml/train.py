@@ -1,7 +1,10 @@
 """
 Training Script for HEA Property Prediction Models.
 
-Supports both REAL experimental data and synthetic data generation.
+Supports:
+1. REAL experimental data from MPEA database (1700+ samples from literature)
+2. Additional literature data
+3. Synthetic data fallback
 """
 
 import sys
@@ -15,37 +18,74 @@ from src.config import DATA_DIR, MODELS_DIR, ml_config
 from src.data.preprocessing import DataPreprocessor
 from src.ml.ensemble import EnsemblePredictor
 from src.ml.evaluation import ModelEvaluator
+import pandas as pd
 
 
-def main(use_real_data: bool = True):
+def main(use_mpea_data: bool = True):
     """
     Main training pipeline.
     
     Args:
-        use_real_data: If True, use real experimental data. Otherwise, use synthetic.
+        use_mpea_data: If True, use real MPEA database. Otherwise, use synthetic.
     """
     print("=" * 60)
     print("HEA Multi-Agent Property Prediction - Training Pipeline")
     print("=" * 60)
     
-    # Step 1: Generate/Load dataset
-    if use_real_data:
-        print("\n[1/4] Loading REAL experimental HEA dataset...")
-        from src.data.real_hea_dataset import RealHEADataset
+    data_path = DATA_DIR / "hea_data.csv"
+    
+    # Step 1: Load/Generate dataset
+    if use_mpea_data:
+        print("\n[1/4] Loading REAL MPEA experimental database...")
         
-        data_path = DATA_DIR / "hea_data.csv"
-        dataset = RealHEADataset()
-        df = dataset.generate_dataset_with_features(
-            save_path=data_path,
-            augment=True,
-            augment_factor=8  # More augmentation for small dataset
-        )
-        print(f"Data source: Published literature ({dataset.get_statistics()['n_samples']} original samples)")
+        try:
+            from src.data.mpea_loader import MPEADatabaseLoader
+            
+            # Load MPEA database
+            loader = MPEADatabaseLoader()
+            stats = loader.get_statistics()
+            print(f"  MPEA database: {stats['total_entries']} total, {stats['with_tensile_strength']} with UTS")
+            
+            # Process MPEA data
+            mpea_df = loader.prepare_for_training(
+                augment=True,
+                augment_factor=2  # 2x augmentation for MPEA
+            )
+            
+            # Try to add literature data if available
+            try:
+                from src.data.real_hea_dataset import RealHEADataset
+                lit_dataset = RealHEADataset()
+                lit_df = lit_dataset.generate_dataset_with_features(augment=True, augment_factor=4)
+                
+                # Combine datasets
+                # Get common columns
+                common_cols = list(set(mpea_df.columns) & set(lit_df.columns))
+                mpea_subset = mpea_df[common_cols]
+                lit_subset = lit_df[common_cols]
+                
+                combined_df = pd.concat([mpea_subset, lit_subset], ignore_index=True)
+                print(f"  Combined: {len(mpea_subset)} MPEA + {len(lit_subset)} literature = {len(combined_df)} samples")
+                
+            except Exception as e:
+                print(f"  Note: Using only MPEA data (literature data unavailable: {e})")
+                combined_df = mpea_df
+            
+            # Save combined data
+            combined_df.to_csv(data_path, index=False)
+            print(f"  Saved to: {data_path}")
+            print(f"  Tensile Strength range: {combined_df['tensile_strength'].min():.1f} - {combined_df['tensile_strength'].max():.1f} MPa")
+            
+        except Exception as e:
+            print(f"  MPEA loading failed: {e}")
+            print("  Falling back to literature data...")
+            from src.data.real_hea_dataset import RealHEADataset
+            dataset = RealHEADataset()
+            combined_df = dataset.generate_dataset_with_features(save_path=data_path, augment=True, augment_factor=8)
     else:
         print("\n[1/4] Generating synthetic dataset...")
         from src.data.hea_dataset import HEADatasetGenerator
         
-        data_path = DATA_DIR / "hea_data.csv"
         if not data_path.exists():
             generator = HEADatasetGenerator(seed=ml_config.random_state)
             df = generator.generate_dataset(n_samples=600, save_path=data_path)

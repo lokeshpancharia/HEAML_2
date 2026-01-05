@@ -32,22 +32,49 @@ class ElementProperties:
 
 
 # Element property database for common HEA elements
+# Extended to cover all 32 elements in MPEA database
 ELEMENT_DATABASE: Dict[str, ElementProperties] = {
+    # Transition metals (common HEA elements)
     "Cu": ElementProperties("Cu", 29, 128, 1.90, 11, 1358, 8.96),
     "Fe": ElementProperties("Fe", 26, 126, 1.83, 8, 1811, 7.87),
     "Ni": ElementProperties("Ni", 28, 124, 1.91, 10, 1728, 8.90),
     "Cr": ElementProperties("Cr", 24, 128, 1.66, 6, 2180, 7.19),
     "Co": ElementProperties("Co", 27, 125, 1.88, 9, 1768, 8.90),
-    "Al": ElementProperties("Al", 13, 143, 1.61, 3, 933, 2.70),
-    "Ti": ElementProperties("Ti", 22, 147, 1.54, 4, 1941, 4.51),
     "Mn": ElementProperties("Mn", 25, 127, 1.55, 7, 1519, 7.21),
     "V": ElementProperties("V", 23, 134, 1.63, 5, 2183, 6.11),
+    "Ti": ElementProperties("Ti", 22, 147, 1.54, 4, 1941, 4.51),
+    "Sc": ElementProperties("Sc", 21, 162, 1.36, 3, 1814, 2.99),
+    
+    # Refractory metals
     "Zr": ElementProperties("Zr", 40, 160, 1.33, 4, 2128, 6.52),
     "Nb": ElementProperties("Nb", 41, 146, 1.60, 5, 2750, 8.57),
     "Mo": ElementProperties("Mo", 42, 139, 2.16, 6, 2896, 10.28),
-    "W": ElementProperties("W", 74, 139, 2.36, 6, 3695, 19.25),
-    "Ta": ElementProperties("Ta", 73, 146, 1.50, 5, 3290, 16.69),
     "Hf": ElementProperties("Hf", 72, 159, 1.30, 4, 2506, 13.31),
+    "Ta": ElementProperties("Ta", 73, 146, 1.50, 5, 3290, 16.69),
+    "W": ElementProperties("W", 74, 139, 2.36, 6, 3695, 19.25),
+    "Re": ElementProperties("Re", 75, 137, 1.90, 7, 3459, 21.02),
+    
+    # Main group metals
+    "Al": ElementProperties("Al", 13, 143, 1.61, 3, 933, 2.70),
+    "Mg": ElementProperties("Mg", 12, 160, 1.31, 2, 923, 1.74),
+    "Ca": ElementProperties("Ca", 20, 197, 1.00, 2, 1115, 1.55),
+    "Li": ElementProperties("Li", 3, 152, 0.98, 1, 454, 0.53),
+    "Zn": ElementProperties("Zn", 30, 134, 1.65, 12, 693, 7.14),
+    "Ga": ElementProperties("Ga", 31, 135, 1.81, 3, 303, 5.91),
+    "Sn": ElementProperties("Sn", 50, 140, 1.96, 4, 505, 7.31),
+    "Ag": ElementProperties("Ag", 47, 144, 1.93, 11, 1235, 10.49),
+    
+    # Noble metals and lanthanides
+    "Pd": ElementProperties("Pd", 46, 137, 2.20, 10, 1828, 12.02),
+    "Y": ElementProperties("Y", 39, 180, 1.22, 3, 1799, 4.47),
+    "Nd": ElementProperties("Nd", 60, 181, 1.14, 3, 1297, 7.01),
+    
+    # Metalloids and non-metals (interstitials/additives)
+    "Si": ElementProperties("Si", 14, 118, 1.90, 4, 1687, 2.33),
+    "Ge": ElementProperties("Ge", 32, 122, 2.01, 4, 1211, 5.32),
+    "B": ElementProperties("B", 5, 85, 2.04, 3, 2349, 2.34),
+    "C": ElementProperties("C", 6, 77, 2.55, 4, 3823, 2.27),
+    "N": ElementProperties("N", 7, 75, 3.04, 5, 63, 1.25),  # Use cryogenic mp
 }
 
 # Binary mixing enthalpy data (kJ/mol) - Miedema model approximations
@@ -223,13 +250,22 @@ class FeatureEngineer:
             for element, fraction in composition.items()
         )
     
-    def calculate_all_features(self, composition: Dict[str, float]) -> Dict[str, float]:
+    # Processing method constants for feature generation
+    PROCESSING_METHODS = ["as_cast", "annealed", "hot_rolled", "cold_rolled", "sps", "slm"]
+    
+    def calculate_all_features(
+        self, 
+        composition: Dict[str, float],
+        processing_method: str = "as_cast"
+    ) -> Dict[str, float]:
         """
         Calculate all features for a given composition.
         
         Args:
             composition: Dictionary mapping element symbols to atomic fractions.
                         Fractions should sum to 1.0.
+            processing_method: Manufacturing method for one-hot encoding.
+                              Options: as_cast, annealed, hot_rolled, cold_rolled, sps, slm
         
         Returns:
             Dictionary of feature names to values.
@@ -256,6 +292,10 @@ class FeatureEngineer:
             
             # Derived features
             "n_elements": len([v for v in composition.values() if v > 0.01]),
+            
+            # Processing method one-hot encoding
+            **{f"proc_{pm}": 1.0 if pm == processing_method else 0.0 
+               for pm in self.PROCESSING_METHODS},
         }
         
         return features

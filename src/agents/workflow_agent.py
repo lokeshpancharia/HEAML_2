@@ -161,6 +161,17 @@ class WorkflowAgent:
         
         # Convert features to array
         feature_df = pd.DataFrame([features])
+        
+        # Ensure all required features are present
+        if hasattr(self.preprocessor, "feature_names") and self.preprocessor.feature_names:
+            # Add missing columns with 0.0
+            for col in self.preprocessor.feature_names:
+                if col not in feature_df.columns:
+                    feature_df[col] = 0.0
+            
+            # Reorder columns to match training data
+            feature_df = feature_df.reindex(columns=self.preprocessor.feature_names)
+        
         feature_array = self.preprocessor.transform(feature_df)
         
         # Get prediction with uncertainty
