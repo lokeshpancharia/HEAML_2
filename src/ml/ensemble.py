@@ -40,7 +40,9 @@ class EnsemblePredictor:
             strategy: Ensemble strategy ("weighted" or "stacking")
             random_state: Random seed
         """
-        self.model_types = model_types or ["random_forest", "xgboost", "svr", "neural_network"]
+        self.model_types = model_types or [
+            "random_forest", "xgboost", "gradient_boosting", "svr", "neural_network"
+        ]
         self.strategy = strategy
         self.random_state = random_state
         

@@ -16,7 +16,7 @@ from typing import Dict, Any, Optional, Tuple
 from abc import ABC, abstractmethod
 import joblib
 
-from sklearn.ensemble import RandomForestRegressor
+from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
 from sklearn.svm import SVR
 from sklearn.neural_network import MLPRegressor
 from sklearn.base import BaseEstimator
@@ -81,20 +81,23 @@ class RandomForestModel(BaseModel):
     
     def build(
         self,
-        n_estimators: int = 100,
-        max_depth: Optional[int] = None,
-        min_samples_split: int = 2,
-        min_samples_leaf: int = 1,
+        n_estimators: int = 300,
+        max_depth: Optional[int] = 20,
+        min_samples_split: int = 5,
+        min_samples_leaf: int = 2,
+        max_features: str = "sqrt",
         **kwargs
     ) -> "RandomForestModel":
-        """Build Random Forest model."""
+        """Build Random Forest model with optimized hyperparameters."""
         self.model = RandomForestRegressor(
             n_estimators=n_estimators,
             max_depth=max_depth,
             min_samples_split=min_samples_split,
             min_samples_leaf=min_samples_leaf,
+            max_features=max_features,
             random_state=self.random_state,
-            n_jobs=-1
+            n_jobs=-1,
+            oob_score=True
         )
         return self
 
@@ -109,20 +112,24 @@ class XGBoostModel(BaseModel):
     
     def build(
         self,
-        n_estimators: int = 100,
-        max_depth: int = 6,
-        learning_rate: float = 0.1,
+        n_estimators: int = 500,
+        max_depth: int = 8,
+        learning_rate: float = 0.05,
         subsample: float = 0.8,
         colsample_bytree: float = 0.8,
+        reg_alpha: float = 0.1,
+        reg_lambda: float = 1.0,
         **kwargs
     ) -> "XGBoostModel":
-        """Build XGBoost model."""
+        """Build XGBoost model with optimized hyperparameters."""
         self.model = xgb.XGBRegressor(
             n_estimators=n_estimators,
             max_depth=max_depth,
             learning_rate=learning_rate,
             subsample=subsample,
             colsample_bytree=colsample_bytree,
+            reg_alpha=reg_alpha,
+            reg_lambda=reg_lambda,
             random_state=self.random_state,
             n_jobs=-1,
             verbosity=0
@@ -138,13 +145,13 @@ class SVRModel(BaseModel):
     
     def build(
         self,
-        C: float = 1.0,
-        epsilon: float = 0.1,
+        C: float = 100.0,
+        epsilon: float = 0.05,
         kernel: str = "rbf",
         gamma: str = "scale",
         **kwargs
     ) -> "SVRModel":
-        """Build SVR model."""
+        """Build SVR model with optimized hyperparameters."""
         self.model = SVR(
             C=C,
             epsilon=epsilon,
@@ -162,14 +169,15 @@ class NeuralNetworkModel(BaseModel):
     
     def build(
         self,
-        hidden_layers: Tuple[int, ...] = (64, 32, 16),
+        hidden_layers: Tuple[int, ...] = (128, 64, 32, 16),
         activation: str = "relu",
         learning_rate_init: float = 0.001,
-        max_iter: int = 500,
+        max_iter: int = 1000,
         early_stopping: bool = True,
+        alpha: float = 0.001,
         **kwargs
     ) -> "NeuralNetworkModel":
-        """Build Neural Network model."""
+        """Build Neural Network model with optimized architecture."""
         self.model = MLPRegressor(
             hidden_layer_sizes=hidden_layers,
             activation=activation,
@@ -178,8 +186,38 @@ class NeuralNetworkModel(BaseModel):
             max_iter=max_iter,
             early_stopping=early_stopping,
             validation_fraction=0.1,
+            alpha=alpha,
             random_state=self.random_state,
             verbose=False
+        )
+        return self
+
+
+class GradientBoostingModel(BaseModel):
+    """Gradient Boosting Regressor for HEA property prediction."""
+    
+    def __init__(self, random_state: int = 42):
+        super().__init__("GradientBoosting", random_state)
+    
+    def build(
+        self,
+        n_estimators: int = 300,
+        max_depth: int = 6,
+        learning_rate: float = 0.05,
+        min_samples_split: int = 5,
+        min_samples_leaf: int = 2,
+        subsample: float = 0.8,
+        **kwargs
+    ) -> "GradientBoostingModel":
+        """Build Gradient Boosting model."""
+        self.model = GradientBoostingRegressor(
+            n_estimators=n_estimators,
+            max_depth=max_depth,
+            learning_rate=learning_rate,
+            min_samples_split=min_samples_split,
+            min_samples_leaf=min_samples_leaf,
+            subsample=subsample,
+            random_state=self.random_state
         )
         return self
 
@@ -190,6 +228,7 @@ class ModelFactory:
     _models = {
         "random_forest": RandomForestModel,
         "xgboost": XGBoostModel,
+        "gradient_boosting": GradientBoostingModel,
         "svr": SVRModel,
         "neural_network": NeuralNetworkModel,
     }

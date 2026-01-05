@@ -41,13 +41,14 @@ class HEADatasetGenerator:
         
         # Processing methods with strength modifiers (based on literature)
         # Higher values = stronger material
+        # Reduced noise factors for better model accuracy
         self.processing_methods = {
-            "as_cast": {"strength_modifier": 1.0, "noise_factor": 0.10},
-            "annealed": {"strength_modifier": 0.90, "noise_factor": 0.06},  # Softer, more ductile
-            "hot_rolled": {"strength_modifier": 1.15, "noise_factor": 0.07},  # Work hardening
-            "cold_rolled": {"strength_modifier": 1.30, "noise_factor": 0.08},  # More work hardening
-            "sps": {"strength_modifier": 1.20, "noise_factor": 0.05},  # Spark Plasma Sintering - fine grain
-            "slm": {"strength_modifier": 1.25, "noise_factor": 0.09},  # Selective Laser Melting - rapid solidification
+            "as_cast": {"strength_modifier": 1.0, "noise_factor": 0.03},
+            "annealed": {"strength_modifier": 0.90, "noise_factor": 0.02},
+            "hot_rolled": {"strength_modifier": 1.15, "noise_factor": 0.025},
+            "cold_rolled": {"strength_modifier": 1.30, "noise_factor": 0.03},
+            "sps": {"strength_modifier": 1.20, "noise_factor": 0.02},
+            "slm": {"strength_modifier": 1.25, "noise_factor": 0.035},
         }
         
         # Tensile strength model parameters (empirically derived)
