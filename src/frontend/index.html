@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI Multi-Agent System for Cu-based High Entropy Alloy Property Prediction">
+    <title>HEA Property Prediction | Multi-Agent AI System</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">⚛️</span>
+                    <div class="logo-text">
+                        <h1>HEA Predictor</h1>
+                        <span class="tagline">AI Multi-Agent System</span>
+                    </div>
+                </div>
+                <nav class="nav">
+                    <button class="nav-btn active" data-tab="predict">
+                        <span class="nav-icon">🔬</span>
+                        Predict
+                    </button>
+                    <button class="nav-btn" data-tab="chat">
+                        <span class="nav-icon">💬</span>
+                        Chat
+                    </button>
+                    <button class="nav-btn" data-tab="about">
+                        <span class="nav-icon">📚</span>
+                        About
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Predict Tab -->
+            <section id="predict-tab" class="tab-content active">
+                <div class="prediction-container">
+                    <!-- Input Panel -->
+                    <div class="input-panel glass-card">
+                        <h2 class="panel-title">
+                            <span class="title-icon">🧪</span>
+                            Alloy Composition
+                        </h2>
+
+                        <div class="composition-input">
+                            <div class="input-group">
+                                <label for="composition-formula">Enter Composition</label>
+                                <input type="text" id="composition-formula" placeholder="e.g., Cu20Fe20Ni20Cr20Co20"
+                                    class="formula-input">
+                                <small class="input-hint">Format: ElementPercent (Cu20) or equiatomic
+                                    (CuFeNiCrCo)</small>
+                            </div>
+
+                            <div class="quick-examples">
+                                <span class="examples-label">Quick Examples:</span>
+                                <button class="example-btn" data-formula="Cu20Fe20Ni20Cr20Co20">Quinary</button>
+                                <button class="example-btn" data-formula="Cu25Fe25Ni25Cr25">Quaternary</button>
+                                <button class="example-btn" data-formula="Cu40Fe20Ni20Co20">High-Cu</button>
+                                <button class="example-btn" data-formula="Cu50Fe17Ni17Cr16">Cu-50%</button>
+                            </div>
+                        </div>
+
+                        <div class="element-sliders" id="element-sliders">
+                            <h3 class="sliders-title">Fine-tune Composition</h3>
+                            <div class="sliders-grid">
+                                <!-- Sliders will be dynamically populated -->
+                            </div>
+                            <div class="total-indicator">
+                                <span>Total:</span>
+                                <span id="total-percentage" class="total-value">0%</span>
+                            </div>
+                        </div>
+
+                        <!-- Processing Method Selector -->
+                        <div class="processing-method-section">
+                            <h3 class="sliders-title">Manufacturing Method</h3>
+                            <div class="processing-grid">
+                                <label class="processing-option">
+                                    <input type="radio" name="processing" value="as_cast" checked>
+                                    <span class="option-card">
+                                        <span class="option-icon">🔥</span>
+                                        <span class="option-name">As-Cast</span>
+                                    </span>
+                                </label>
+                                <label class="processing-option">
+                                    <input type="radio" name="processing" value="annealed">
+                                    <span class="option-card">
+                                        <span class="option-icon">♨️</span>
+                                        <span class="option-name">Annealed</span>
+                                    </span>
+                                </label>
+                                <label class="processing-option">
+                                    <input type="radio" name="processing" value="hot_rolled">
+                                    <span class="option-card">
+                                        <span class="option-icon">🔨</span>
+                                        <span class="option-name">Hot Rolled</span>
+                                    </span>
+                                </label>
+                                <label class="processing-option">
+                                    <input type="radio" name="processing" value="cold_rolled">
+                                    <span class="option-card">
+                                        <span class="option-icon">❄️</span>
+                                        <span class="option-name">Cold Rolled</span>
+                                    </span>
+                                </label>
+                                <label class="processing-option">
+                                    <input type="radio" name="processing" value="sps">
+                                    <span class="option-card">
+                                        <span class="option-icon">⚡</span>
+                                        <span class="option-name">SPS</span>
+                                    </span>
+                                </label>
+                                <label class="processing-option">
+                                    <input type="radio" name="processing" value="slm">
+                                    <span class="option-card">
+                                        <span class="option-icon">🔬</span>
+                                        <span class="option-name">SLM/AM</span>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button id="predict-btn" class="predict-button">
+                            <span class="btn-icon">🚀</span>
+                            Predict Tensile Strength
+                        </button>
+                    </div>
+
+                    <!-- Results Panel -->
+                    <div class="results-panel glass-card" id="results-panel">
+                        <h2 class="panel-title">
+                            <span class="title-icon">📊</span>
+                            Prediction Results
+                        </h2>
+
+                        <div class="results-placeholder" id="results-placeholder">
+                            <div class="placeholder-icon">🔮</div>
+                            <p>Enter a composition and click predict to see results</p>
+                        </div>
+
+                        <div class="results-content hidden" id="results-content">
+                            <!-- Main Result -->
+                            <div class="main-result">
+                                <div class="result-value-container">
+                                    <span class="result-label">Tensile Strength</span>
+                                    <div class="result-value">
+                                        <span id="ts-value" class="value-number">---</span>
+                                        <span class="value-unit">MPa</span>
+                                    </div>
+                                    <span class="uncertainty" id="uncertainty">±-- MPa</span>
+                                </div>
+                                <div class="confidence-interval">
+                                    <span class="ci-label">95% Confidence Interval</span>
+                                    <span class="ci-value" id="ci-value">--- to --- MPa</span>
+                                </div>
+                            </div>
+
+                            <!-- Key Features -->
+                            <div class="features-section">
+                                <h3>Key Features</h3>
+                                <div class="features-grid" id="features-grid">
+                                    <!-- Features will be populated dynamically -->
+                                </div>
+                            </div>
+
+                            <!-- Model Contributions Chart -->
+                            <div class="chart-section">
+                                <h3>Model Contributions</h3>
+                                <canvas id="contributions-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chat Tab -->
+            <section id="chat-tab" class="tab-content">
+                <div class="chat-container glass-card">
+                    <div class="chat-header">
+                        <div class="assistant-info">
+                            <span class="assistant-avatar">🤖</span>
+                            <div class="assistant-details">
+                                <span class="assistant-name">HEA Assistant</span>
+                                <span class="assistant-status">Powered by AI Multi-Agent System</span>
+                            </div>
+                        </div>
+                        <button id="clear-chat-btn" class="clear-btn">Clear Chat</button>
+                    </div>
+
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="message assistant">
+                            <div class="message-avatar">🤖</div>
+                            <div class="message-content">
+                                <p>Hello! I'm your HEA research assistant. I can help you with:</p>
+                                <ul>
+                                    <li>Predicting properties of Cu-based high entropy alloys</li>
+                                    <li>Explaining prediction results</li>
+                                    <li>Suggesting composition optimizations</li>
+                                    <li>Answering questions about HEA science</li>
+                                </ul>
+                                <p>Try entering a composition like <strong>Cu20Fe20Ni20Cr20Co20</strong> or ask me
+                                    anything!</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chat-input-container">
+                        <input type="text" id="chat-input" placeholder="Type a message or enter a composition..."
+                            class="chat-input">
+                        <button id="send-btn" class="send-button">
+                            <span>Send</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- About Tab -->
+            <section id="about-tab" class="tab-content">
+                <div class="about-container">
+                    <div class="about-card glass-card">
+                        <h2>About This System</h2>
+                        <p>This AI-powered multi-agent system predicts the tensile strength of <strong>Cu-based High
+                                Entropy Alloys (HEAs)</strong> using an ensemble of machine learning models.</p>
+
+                        <h3>🤖 Multi-Agent Architecture</h3>
+                        <div class="agent-cards">
+                            <div class="agent-card">
+                                <span class="agent-icon">💬</span>
+                                <h4>Conversational Agent</h4>
+                                <p>Natural language interface powered by GPT-5 / Gemini 3 Pro</p>
+                            </div>
+                            <div class="agent-card">
+                                <span class="agent-icon">⚙️</span>
+                                <h4>Workflow Agent</h4>
+                                <p>Orchestrates the prediction pipeline from input to output</p>
+                            </div>
+                            <div class="agent-card">
+                                <span class="agent-icon">🎯</span>
+                                <h4>Ensemble Agent</h4>
+                                <p>Combines predictions from Random Forest, XGBoost, NN, and SVR</p>
+                            </div>
+                        </div>
+
+                        <h3>📊 ML Models</h3>
+                        <ul class="model-list">
+                            <li><strong>Random Forest</strong> - Robust tree-based ensemble</li>
+                            <li><strong>XGBoost</strong> - Gradient boosting for high accuracy</li>
+                            <li><strong>Neural Network</strong> - Deep learning for complex patterns</li>
+                            <li><strong>SVR</strong> - Support vector regression</li>
+                        </ul>
+
+                        <h3>🔬 Features Used</h3>
+                        <p>The system calculates thermodynamic and physical parameters:</p>
+                        <ul>
+                            <li><strong>VEC</strong> - Valence Electron Concentration (phase stability)</li>
+                            <li><strong>δ</strong> - Atomic size mismatch (solid solution strengthening)</li>
+                            <li><strong>ΔH<sub>mix</sub></strong> - Mixing enthalpy</li>
+                            <li><strong>ΔS<sub>mix</sub></strong> - Mixing entropy</li>
+                            <li><strong>Ω</strong> - Stability parameter</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay hidden" id="loading-overlay">
+            <div class="loading-spinner"></div>
+            <span class="loading-text">Processing...</span>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+
+</html>

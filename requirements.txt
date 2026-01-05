@@ -1,0 +1,26 @@
+# Core
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+python-dotenv==1.0.0
+pydantic==2.5.3
+
+# ML
+scikit-learn==1.4.0
+xgboost==2.0.3
+torch==2.1.2
+numpy==1.26.3
+pandas==2.1.4
+
+# LangChain for Agents
+langchain==0.1.0
+langchain-openai==0.0.2
+langchain-google-genai==0.0.6
+langgraph==0.0.20
+
+# Visualization
+matplotlib==3.8.2
+plotly==5.18.0
+
+# Utils
+httpx==0.26.0
+websockets==12.0
