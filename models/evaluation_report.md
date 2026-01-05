@@ -3,16 +3,16 @@
 ## Ensemble
 
 ### Training Metrics
-- R2: 0.9884
-- RMSE: 22.8152
-- MAE: 17.6844
-- MAPE: 1.2682
+- R2: 0.9962
+- RMSE: 14.9962
+- MAE: 10.6617
+- MAPE: 1.5742
 
 ### Test Metrics
-- R2: 0.9626
-- RMSE: 42.0585
-- MAE: 32.7705
-- MAPE: 2.3342
+- R2: 0.9965
+- RMSE: 16.3117
+- MAE: 12.3696
+- MAPE: 1.9280
 
 ---
 

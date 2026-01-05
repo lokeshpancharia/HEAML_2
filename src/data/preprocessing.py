@@ -78,6 +78,11 @@ class DataPreprocessor:
         if "processing_method" in df.columns:
             exclude_cols.append("processing_method")
         
+        # Exclude other target variables from real dataset
+        for extra_col in ["yield_strength", "elongation", "yield_strength_MPa", "elongation_pct"]:
+            if extra_col in df.columns:
+                exclude_cols.append(extra_col)
+        
         feature_cols = [c for c in df.columns if c not in exclude_cols]
         self.feature_names = feature_cols
         self.target_name = target_col

@@ -1,7 +1,7 @@
 """
 Training Script for HEA Property Prediction Models.
 
-Generates dataset, trains ensemble, and evaluates performance.
+Supports both REAL experimental data and synthetic data generation.
 """
 
 import sys
@@ -12,27 +12,45 @@ project_root = Path(__file__).parent.parent.parent
 sys.path.insert(0, str(project_root))
 
 from src.config import DATA_DIR, MODELS_DIR, ml_config
-from src.data.hea_dataset import HEADatasetGenerator
 from src.data.preprocessing import DataPreprocessor
 from src.ml.ensemble import EnsemblePredictor
 from src.ml.evaluation import ModelEvaluator
 
 
-def main():
-    """Main training pipeline."""
+def main(use_real_data: bool = True):
+    """
+    Main training pipeline.
+    
+    Args:
+        use_real_data: If True, use real experimental data. Otherwise, use synthetic.
+    """
     print("=" * 60)
     print("HEA Multi-Agent Property Prediction - Training Pipeline")
     print("=" * 60)
     
-    # Step 1: Generate dataset
-    print("\n[1/4] Generating synthetic dataset...")
-    data_path = DATA_DIR / "hea_data.csv"
-    
-    if not data_path.exists():
-        generator = HEADatasetGenerator(seed=ml_config.random_state)
-        df = generator.generate_dataset(n_samples=600, save_path=data_path)
+    # Step 1: Generate/Load dataset
+    if use_real_data:
+        print("\n[1/4] Loading REAL experimental HEA dataset...")
+        from src.data.real_hea_dataset import RealHEADataset
+        
+        data_path = DATA_DIR / "hea_data.csv"
+        dataset = RealHEADataset()
+        df = dataset.generate_dataset_with_features(
+            save_path=data_path,
+            augment=True,
+            augment_factor=8  # More augmentation for small dataset
+        )
+        print(f"Data source: Published literature ({dataset.get_statistics()['n_samples']} original samples)")
     else:
-        print(f"Using existing dataset: {data_path}")
+        print("\n[1/4] Generating synthetic dataset...")
+        from src.data.hea_dataset import HEADatasetGenerator
+        
+        data_path = DATA_DIR / "hea_data.csv"
+        if not data_path.exists():
+            generator = HEADatasetGenerator(seed=ml_config.random_state)
+            df = generator.generate_dataset(n_samples=600, save_path=data_path)
+        else:
+            print(f"Using existing dataset: {data_path}")
     
     # Step 2: Preprocess data
     print("\n[2/4] Preprocessing data...")
@@ -46,10 +64,10 @@ def main():
     # Save scaler
     preprocessor.save_scaler(MODELS_DIR / "scaler.joblib")
     
-    # Step 3: Train ensemble
+    # Step 3: Train ensemble with all 5 models
     print("\n[3/4] Training ensemble model...")
     ensemble = EnsemblePredictor(
-        model_types=["random_forest", "xgboost", "svr", "neural_network"],
+        model_types=["random_forest", "xgboost", "gradient_boosting", "svr", "neural_network"],
         strategy="stacking",
         random_state=ml_config.random_state
     )
