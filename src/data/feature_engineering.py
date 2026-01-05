@@ -286,6 +286,19 @@ class FeatureEngineer:
             "omega": self.calculate_omega(composition),
             "delta_chi": self.calculate_electronegativity_diff(composition),
             
+            # Interaction features (Physics-based)
+            "VEC_x_delta": self.calculate_vec(composition) * self.calculate_atomic_size_mismatch(composition),
+            "omega_x_dH": self.calculate_omega(composition) * abs(self.calculate_mixing_enthalpy(composition)),
+            "VEC_x_Tm": self.calculate_vec(composition) * self.calculate_average_melting_point(composition),
+            "density_x_Tm": self.calculate_theoretical_density(composition) * self.calculate_average_melting_point(composition),
+            "delta_x_chi": self.calculate_atomic_size_mismatch(composition) * self.calculate_electronegativity_diff(composition),
+            
+            # Advanced Polynomial & Physics Features (Optimization for R2 > 0.9)
+            "VEC_squared": self.calculate_vec(composition) ** 2,
+            "delta_squared": self.calculate_atomic_size_mismatch(composition) ** 2,
+            "delta_H_over_Tm": self.calculate_mixing_enthalpy(composition) / (self.calculate_average_melting_point(composition) + 1e-6),
+            "VEC_x_chi": self.calculate_vec(composition) * self.calculate_electronegativity_diff(composition),
+            
             # Physical features
             "T_m_avg": self.calculate_average_melting_point(composition),
             "density": self.calculate_theoretical_density(composition),

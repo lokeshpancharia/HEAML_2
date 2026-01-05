@@ -58,15 +58,46 @@ def verify_prediction():
     print("   Scaling features...")
     X_scaled = preprocessor.transform(df_pred)
     
+    # Apply feature selection if available
+    selected_features_path = MODELS_DIR / "selected_features.joblib"
+    import joblib
+    if selected_features_path.exists():
+        selected_features = joblib.load(selected_features_path)
+        print(f"   Filtering features to {len(selected_features)} selected...")
+        
+        # Find indices of selected features
+        indices = [feature_names.index(f) for f in selected_features]
+        X_scaled = X_scaled[:, indices]
+    
     print(f"   Prediction input shape: {X_scaled.shape}")
     
     print("\n5. Running prediction...")
     try:
-        pred, unc = e.predict_with_uncertainty(X_scaled)
-        print(f"   SUCCESS!")
+        # Get raw prediction (might be log scale)
+        pred_raw, unc_raw = e.predict_with_uncertainty(X_scaled)
+        
+        # Check for log-target transformation
+        log_target_path = MODELS_DIR / "log_target.joblib"
+        if log_target_path.exists() and joblib.load(log_target_path):
+            print("   (Detected Log-Transformed Model - Applying Inverse Transform)")
+            
+            # Inverse transform bounds for uncertainty
+            lower_log = pred_raw - unc_raw
+            upper_log = pred_raw + unc_raw
+            
+            lower_lin = np.expm1(lower_log)
+            upper_lin = np.expm1(upper_log)
+            pred_val = np.expm1(pred_raw)[0]
+            
+            uncertainty = (upper_lin - lower_lin)[0] / 2
+        else:
+             pred_val = pred_raw[0]
+             uncertainty = unc_raw[0]
+            
+        print("   SUCCESS!")
         print(f"   Composition: {comp_str}")
-        print(f"   Prediction: {pred[0]:.2f} MPa")
-        print(f"   Uncertainty: ±{unc[0]:.2f} MPa")
+        print(f"   Prediction: {pred_val:.2f} MPa")
+        print(f"   Uncertainty: ±{uncertainty:.2f} MPa")
         return True
     except Exception as ex:
         print(f"   FAILED: {ex}")

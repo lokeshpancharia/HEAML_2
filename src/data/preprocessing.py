@@ -228,12 +228,10 @@ class DataPreprocessor:
         if any(v < 0 for v in composition.values()):
             return False, "Composition fractions cannot be negative"
         
-        # Check for Cu presence (Cu-based HEA requirement)
-        cu_content = composition.get("Cu", 0)
-        if cu_content < 0.01:
-            return False, "Cu-based HEAs require Cu content >= 1%"
-        if cu_content > 0.55:
-            return False, f"Cu content ({cu_content*100:.1f}%) exceeds maximum 55%"
+        # Cu check removed: We now support general HEAs (MPEA database)
+        # cu_content = composition.get("Cu", 0)
+        # if cu_content < 0.01:
+        #    return False, "Cu-based HEAs require Cu content >= 1%"
         
         # Check minimum elements for HEA definition (quaternary = 4 elements)
         # Principal elements are those with >3% content

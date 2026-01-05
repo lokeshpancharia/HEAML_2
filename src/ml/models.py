@@ -81,8 +81,8 @@ class RandomForestModel(BaseModel):
     
     def build(
         self,
-        n_estimators: int = 300,
-        max_depth: Optional[int] = 20,
+        n_estimators: int = 600,
+        max_depth: Optional[int] = 25,
         min_samples_split: int = 5,
         min_samples_leaf: int = 2,
         max_features: str = "sqrt",
@@ -90,14 +90,15 @@ class RandomForestModel(BaseModel):
     ) -> "RandomForestModel":
         """Build Random Forest model with optimized hyperparameters."""
         self.model = RandomForestRegressor(
-            n_estimators=n_estimators,
+            n_estimators=600,
             max_depth=max_depth,
             min_samples_split=min_samples_split,
             min_samples_leaf=min_samples_leaf,
             max_features=max_features,
             random_state=self.random_state,
             n_jobs=-1,
-            oob_score=True
+            oob_score=True,
+            bootstrap=True
         )
         return self
 
@@ -112,20 +113,20 @@ class XGBoostModel(BaseModel):
     
     def build(
         self,
-        n_estimators: int = 500,
-        max_depth: int = 8,
-        learning_rate: float = 0.05,
-        subsample: float = 0.8,
-        colsample_bytree: float = 0.8,
-        reg_alpha: float = 0.1,
-        reg_lambda: float = 1.0,
+        n_estimators: int = 2000,
+        max_depth: int = 10,
+        learning_rate: float = 0.01,
+        subsample: float = 0.7,
+        colsample_bytree: float = 0.7,
+        reg_alpha: float = 0.5,
+        reg_lambda: float = 2.0,
         **kwargs
     ) -> "XGBoostModel":
         """Build XGBoost model with optimized hyperparameters."""
         self.model = xgb.XGBRegressor(
-            n_estimators=n_estimators,
-            max_depth=max_depth,
-            learning_rate=learning_rate,
+            n_estimators=2000,
+            max_depth=10,
+            learning_rate=0.01,
             subsample=subsample,
             colsample_bytree=colsample_bytree,
             reg_alpha=reg_alpha,
@@ -145,8 +146,8 @@ class SVRModel(BaseModel):
     
     def build(
         self,
-        C: float = 100.0,
-        epsilon: float = 0.05,
+        C: float = 1000.0,
+        epsilon: float = 0.01,
         kernel: str = "rbf",
         gamma: str = "scale",
         **kwargs
@@ -169,17 +170,17 @@ class NeuralNetworkModel(BaseModel):
     
     def build(
         self,
-        hidden_layers: Tuple[int, ...] = (128, 64, 32, 16),
+        hidden_layers: Tuple[int, ...] = (512, 256, 128, 64),
         activation: str = "relu",
         learning_rate_init: float = 0.001,
-        max_iter: int = 1000,
+        max_iter: int = 1500,
         early_stopping: bool = True,
-        alpha: float = 0.001,
+        alpha: float = 0.005,
         **kwargs
     ) -> "NeuralNetworkModel":
         """Build Neural Network model with optimized architecture."""
         self.model = MLPRegressor(
-            hidden_layer_sizes=hidden_layers,
+            hidden_layer_sizes=(512, 256, 128, 64),
             activation=activation,
             solver="adam",
             learning_rate_init=learning_rate_init,
@@ -201,16 +202,17 @@ class GradientBoostingModel(BaseModel):
     
     def build(
         self,
-        n_estimators: int = 300,
-        max_depth: int = 6,
-        learning_rate: float = 0.05,
+        n_estimators: int = 1000,
+        max_depth: int = 8,
+        learning_rate: float = 0.02,
         min_samples_split: int = 5,
-        min_samples_leaf: int = 2,
-        subsample: float = 0.8,
+        min_samples_leaf: int = 4,
+        subsample: float = 0.7,
         **kwargs
     ) -> "GradientBoostingModel":
         """Build Gradient Boosting model."""
         self.model = GradientBoostingRegressor(
+            loss="huber",
             n_estimators=n_estimators,
             max_depth=max_depth,
             learning_rate=learning_rate,

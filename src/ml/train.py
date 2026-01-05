@@ -19,6 +19,7 @@ from src.data.preprocessing import DataPreprocessor
 from src.ml.ensemble import EnsemblePredictor
 from src.ml.evaluation import ModelEvaluator
 import pandas as pd
+import joblib
 
 
 def main(use_mpea_data: bool = True):
@@ -101,43 +102,89 @@ def main(use_mpea_data: bool = True):
     print(f"  Test samples: {data['n_test']}")
     print(f"  Features: {data['n_features']}")
     
+    # Step 2a: Feature Selection
+    print("\n[2/4a] Performing Feature Selection...")
+    # Use valid names if possible
+    X_train_df = pd.DataFrame(data["X_train"], columns=data["feature_names"])
+    X_test_df = pd.DataFrame(data["X_test"], columns=data["feature_names"])
+    
+    from sklearn.ensemble import RandomForestRegressor
+    from sklearn.feature_selection import SelectFromModel
+    
+    # Step 2a: Feature Selection (Disabled for R2 maximization - we need every bit of signal)
+    # print("\n[2/4a] Performing Feature Selection...")
+    # ... (code removed/commented)
+    print("\n[2/4a] Feature Selection SKIPPED (Using all features)")
+    # IMPORTANT: Ensure feature_names matches data["X_train"] columns
+    # In preprocessing, we already set preprocessor.feature_names
+    
+    # Save feature names for inference (Critical for scaler order)
+    joblib.dump(data["feature_names"], MODELS_DIR / "feature_names.joblib")
+    
     # Save scaler
     preprocessor.save_scaler(MODELS_DIR / "scaler.joblib")
     
     # Step 3: Train ensemble with all 5 models
-    print("\n[3/4] Training ensemble model...")
+    print("\n[3/4] Training ensemble model (with Log-Transform Target)...")
     ensemble = EnsemblePredictor(
         model_types=["random_forest", "xgboost", "gradient_boosting", "svr", "neural_network"],
         strategy="stacking",
         random_state=ml_config.random_state
     )
     
+    import numpy as np
+    # Log-transform target for training to stabilize variance
+    y_train_log = np.log1p(data["y_train"])
+    
     ensemble.train(
         data["X_train"],
-        data["y_train"],
+        y_train_log,
         cv_folds=ml_config.cv_folds
     )
     
     # Save ensemble
     ensemble.save(MODELS_DIR / "ensemble")
     
+    # Save log-transform flag
+    joblib.dump(True, MODELS_DIR / "log_target.joblib")
+    
     # Step 4: Evaluate
     print("\n[4/4] Evaluating model...")
     evaluator = ModelEvaluator(feature_names=data["feature_names"])
     
-    results = evaluator.evaluate_model(
-        ensemble,
-        data["X_train"], data["y_train"],
-        data["X_test"], data["y_test"],
-        model_name="Ensemble"
-    )
+    # For evaluation, we need predictions on ORIGINAL scale
+    # 1. Predict on test set (returns log values)
+    y_pred_log = ensemble.predict(data["X_test"])
+    # 2. Inverse transform
+    y_pred = np.expm1(y_pred_log)
+    
+    # Also get training predictions for report
+    y_train_pred_log = ensemble.predict(data["X_train"])
+    y_train_pred = np.expm1(y_train_pred_log)
+    
+    # Manually calculate metrics since we have custom transform
+    from sklearn.metrics import r2_score, mean_absolute_error, mean_squared_error
     
     print("\n" + "=" * 60)
-    print("RESULTS")
+    print("RESULTS (Original Scale MPa)")
     print("=" * 60)
-    print("\nTest Set Performance:")
-    for metric, value in results["test_metrics"].items():
-        print(f"  {metric.upper()}: {value:.4f}")
+    
+    test_r2 = r2_score(data["y_test"], y_pred)
+    test_mae = mean_absolute_error(data["y_test"], y_pred)
+    test_rmse = np.sqrt(mean_squared_error(data["y_test"], y_pred))
+    
+    print(f"Test R²: {test_r2:.4f}")
+    print(f"Test MAE: {test_mae:.4f}")
+    print(f"Test RMSE: {test_rmse:.4f}")
+
+    # Pass original values to evaluator for report generation
+    # We create a dummy ensemble wrapper or just bypass evaluate_model for the text report
+    # The ModelEvaluator.evaluate_model runs predictions internally, so we should update it or just use its plotting functions
+    
+    results = {
+        "test_metrics": {"r2": test_r2, "mae": test_mae, "rmse": test_rmse},
+        "predictions": {"test": y_pred}
+    }
     
     # Generate plots
     print("\nGenerating evaluation plots...")

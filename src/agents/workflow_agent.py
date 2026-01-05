@@ -163,19 +163,50 @@ class WorkflowAgent:
         feature_df = pd.DataFrame([features])
         
         # Ensure all required features are present
-        if hasattr(self.preprocessor, "feature_names") and self.preprocessor.feature_names:
+        import joblib
+        from src.config import MODELS_DIR
+        
+        # Load correct feature order
+        feature_names_path = MODELS_DIR / "feature_names.joblib"
+        if feature_names_path.exists():
+            feature_names = joblib.load(feature_names_path)
+            
+            # Update preprocessor features names if needed
+            if self.preprocessor:
+                self.preprocessor.feature_names = feature_names
+            
             # Add missing columns with 0.0
-            for col in self.preprocessor.feature_names:
+            for col in feature_names:
                 if col not in feature_df.columns:
                     feature_df[col] = 0.0
             
             # Reorder columns to match training data
-            feature_df = feature_df.reindex(columns=self.preprocessor.feature_names)
-        
+            feature_df = feature_df.reindex(columns=feature_names)
+            
         feature_array = self.preprocessor.transform(feature_df)
+        
+        # Feature selection removed for R2 optimization
+        # (We use all features now)
         
         # Get prediction with uncertainty
         prediction, uncertainty = self.ensemble.predict_with_uncertainty(feature_array)
+        
+        # Check for log-target transformation
+        log_target_path = MODELS_DIR / "log_target.joblib"
+        if log_target_path.exists() and joblib.load(log_target_path):
+            import numpy as np
+            # Inverse transform from log1p space
+            
+            # For uncertainty, transform bounds
+            lower_log = prediction - uncertainty
+            upper_log = prediction + uncertainty
+            
+            lower_lin = np.expm1(lower_log)
+            upper_lin = np.expm1(upper_log)
+            prediction_lin = np.expm1(prediction)
+            
+            prediction = prediction_lin
+            uncertainty = (upper_lin - lower_lin) / 2
         
         # Get individual model contributions
         contributions = self.ensemble.get_model_contributions(feature_array)
