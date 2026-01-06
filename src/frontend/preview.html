@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Background Preview - HEA Predictor</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <style>
+        /* Preview controls */
+        .preview-controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--primary);
+            z-index: 1000;
+            display: flex;
+            gap: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .preview-btn {
+            padding: 10px 20px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .preview-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .preview-btn.active {
+            background: var(--gradient-primary);
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 0 15px rgba(var(--primary-hue), 85%, 55%, 0.4);
+        }
+
+        /* Mock Content for context */
+        .mock-content {
+            margin-top: 100px;
+            display: flex;
+            justify-content: center;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="app-container">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">⚛️</span>
+                    <div class="logo-text">
+                        <h1>HEA Predictor</h1>
+                        <span class="tagline">Preview Mode</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="mock-content">
+            <div class="glass-card" style="width: 600px; text-align: center;">
+                <h2>Background Visualizer</h2>
+                <p>Use the controls below to switch between background themes.</p>
+                <div style="margin-top: 20px; padding: 20px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                    <h3 id="current-theme-name">Theme: Atomic Network</h3>
+                    <p id="current-theme-desc" style="color: var(--text-secondary);">Simulating atomic bonds and nodes
+                        in a material structure.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="preview-controls">
+        <button class="preview-btn active" onclick="setTheme('atomic')">Atomic Network</button>
+        <button class="preview-btn" onclick="setTheme('molecule')">HEA Crystal Lattice (3D)</button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="/static/preview.js"></script>
+</body>
+
+</html>

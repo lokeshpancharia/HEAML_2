@@ -93,14 +93,33 @@ body {
    App Container
    ============================================================================ */
 
+/* Canvas Background */
+#bg-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    /* Let clicks pass through */
+}
+
+/* ============================================================================
+   App Container
+   ============================================================================ */
+
 .app-container {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    position: relative;
+    z-index: 1;
+    /* Ensure content is above canvas */
     background:
-        radial-gradient(ellipse at top left, hsla(var(--primary-hue), 80%, 30%, 0.15) 0%, transparent 50%),
-        radial-gradient(ellipse at bottom right, hsla(var(--accent-hue), 70%, 30%, 0.1) 0%, transparent 50%),
-        var(--bg-primary);
+        radial-gradient(ellipse at top left, hsla(var(--primary-hue), 80%, 30%, 0.05) 0%, transparent 50%),
+        radial-gradient(ellipse at bottom right, hsla(var(--accent-hue), 70%, 30%, 0.05) 0%, transparent 50%);
+    /* Removed base bg-primary to let canvas show through */
 }
 
 /* ============================================================================

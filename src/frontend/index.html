@@ -12,6 +12,7 @@
 </head>
 
 <body>
+    <canvas id="bg-canvas"></canvas>
     <div class="app-container">
         <!-- Header -->
         <header class="header">
@@ -236,18 +237,24 @@
                         <div class="agent-cards">
                             <div class="agent-card">
                                 <span class="agent-icon">💬</span>
-                                <h4>Conversational Agent</h4>
-                                <p>Natural language interface powered by GPT-5 / Gemini 3 Pro</p>
+                                <div class="agent-details">
+                                    <h4>Conversational Agent</h4>
+                                    <p>Natural language interface powered by GPT-5 / Gemini 3 Pro</p>
+                                </div>
                             </div>
                             <div class="agent-card">
                                 <span class="agent-icon">⚙️</span>
-                                <h4>Workflow Agent</h4>
-                                <p>Orchestrates the prediction pipeline from input to output</p>
+                                <div class="agent-details">
+                                    <h4>Workflow Agent</h4>
+                                    <p>Orchestrates the prediction pipeline from input to output</p>
+                                </div>
                             </div>
                             <div class="agent-card">
                                 <span class="agent-icon">🎯</span>
-                                <h4>Ensemble Agent</h4>
-                                <p>Combines predictions from Random Forest, XGBoost, NN, and SVR</p>
+                                <div class="agent-details">
+                                    <h4>Ensemble Agent</h4>
+                                    <p>Combines predictions from Random Forest, XGBoost, NN, and SVR</p>
+                                </div>
                             </div>
                         </div>
 
@@ -280,6 +287,7 @@
         </div>
     </div>
 
+    <script src="/static/background.js?v=2"></script>
     <script src="/static/app.js"></script>
 </body>
 
